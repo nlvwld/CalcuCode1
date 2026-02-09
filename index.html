@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Function Dash</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo"></div>
+        <div class="title">FUNCTION DASH</div>
+      </div>
+      <div class="topright">
+        <span class="pill">USER <b id="userLabel">-</b></span>
+        <button class="btn ghost small hidden" id="btnLogout">LOGOUT</button>
+      </div>
+    </header>
+
+    <!-- LOGIN -->
+    <section class="view" id="viewLogin">
+      <div class="panel">
+        <h1>Login</h1>
+        <p class="muted">LocalStorage account (no server).</p>
+
+        <div class="grid2">
+          <div>
+            <label>Username</label>
+            <input id="loginUser" placeholder="e.g. java" autocomplete="username" />
+          </div>
+          <div>
+            <label>Password</label>
+            <input id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password" />
+          </div>
+        </div>
+
+        <div class="row end">
+          <button class="btn primary" id="btnLogin">LOGIN / SIGN UP</button>
+        </div>
+
+        <div class="note">
+          Controls in game: <b>Q/W/E</b> choose options (left→right), <b>R</b> restart, <b>P</b> pause.
+        </div>
+      </div>
+    </section>
+
+    <!-- MENU -->
+    <section class="view hidden" id="viewMenu">
+      <div class="panel">
+        <div class="row between">
+          <div>
+            <h1>Menu</h1>
+            <p class="muted">
+              No tap jump. Choose the correct function to act.
+              <br/>Actions: <b>JUMP</b> (over ground) · <b>DROP</b> (under air) · <b>WAVE</b> (sine-path zone)
+            </p>
+
+            <div class="note">
+              <b>How Q/W/E works</b><br/>
+              • The 3 options are always left→right.<br/>
+              • Press <b>Q</b> for option 1, <b>W</b> for option 2, <b>E</b> for option 3.<br/>
+              • After answering, the choices are <b>locked</b> until you pass the obstacle. Then a new question appears.
+            </div>
+          </div>
+
+          <div class="row">
+            <button class="btn ghost" id="btnExport">EXPORT</button>
+            <button class="btn" id="btnImport">IMPORT</button>
+          </div>
+        </div>
+
+        <div class="menuGrid">
+          <div class="card">
+            <h2>Play</h2>
+            <p class="muted">Lower difficulty = slower speed (recommended for beginners).</p>
+            <div class="row">
+              <div class="grow">
+                <label>Level</label>
+                <select id="levelSelect"></select>
+              </div>
+              <button class="btn primary" id="btnPlay">PLAY</button>
+            </div>
+            <p class="muted tiny">
+              Tip: WAVE is continuous. You must stay near the sine path inside the zone.
+            </p>
+          </div>
+
+          <div class="card">
+            <h2>Editor</h2>
+            <p class="muted">Place JUMP / DROP obstacles and WAVE zones.</p>
+            <div class="row">
+              <button class="btn" id="btnOpenEditor">OPEN EDITOR</button>
+              <button class="btn ghost" id="btnNewLevel">NEW LEVEL</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Import / Export</h2>
+            <p class="muted">Level JSON</p>
+            <textarea id="ioBox" rows="8" placeholder="Paste level JSON here, then Import"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EDITOR -->
+    <section class="view hidden" id="viewEditor">
+      <div class="panel wide">
+        <div class="row between">
+          <div>
+            <h1>Level Editor</h1>
+            <p class="muted">Click to place/remove · Mousewheel: change wave length · Ctrl+Z: undo · Delete: remove last</p>
+          </div>
+          <div class="row">
+            <button class="btn ghost" id="btnEditorBack">BACK</button>
+            <button class="btn primary" id="btnSaveLevel">SAVE</button>
+          </div>
+        </div>
+
+        <div class="editorBar">
+          <div class="row">
+            <div class="grow">
+              <label>Level name</label>
+              <input id="edName" placeholder="My Level" />
+            </div>
+            <div>
+              <label>Length (px)</label>
+              <input id="edLength" type="number" min="1200" step="300" />
+            </div>
+            <div>
+              <label>Difficulty (1~5)</label>
+              <input id="edDifficulty" type="number" min="1" max="5" step="1" />
+            </div>
+          </div>
+
+          <div class="row between">
+            <div class="row">
+              <span class="tag">TOOL</span>
+              <div class="seg" id="toolSeg">
+                <button class="segBtn active" data-tool="jump">JUMP (GROUND)</button>
+                <button class="segBtn" data-tool="drop">DROP (AIR)</button>
+                <button class="segBtn" data-tool="wave">WAVE ZONE</button>
+                <button class="segBtn danger" data-tool="erase">ERASE</button>
+              </div>
+            </div>
+
+            <div class="row">
+              <label class="chk"><input id="edGrid" type="checkbox" checked /> Grid</label>
+              <label class="chk"><input id="edSnap" type="checkbox" checked /> Snap</label>
+              <label class="chk"><input id="edAutoLen" type="checkbox" checked /> AutoLen</label>
+            </div>
+          </div>
+
+          <div class="note">
+            • JUMP obstacle sits on ground. DROP obstacle is in the air.<br/>
+            • WAVE zone length changes with mousewheel (and is always “small/medium”, no huge walls).
+          </div>
+        </div>
+
+        <div class="stage">
+          <canvas id="editorCanvas" width="960" height="540"></canvas>
+        </div>
+
+        <div class="row between">
+          <div class="muted tiny">Use TEST PLAY to try your level immediately.</div>
+          <div class="row">
+            <button class="btn" id="btnTestPlay">TEST PLAY</button>
+            <button class="btn danger" id="btnDeleteLevel">DELETE</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLAY -->
+    <section class="view hidden" id="viewPlay">
+      <div class="panel wide playPanel">
+        <div class="row between">
+          <div>
+            <h1 id="playTitle">Play</h1>
+            <p class="muted">
+              Pick the correct function. Correct triggers action immediately.
+              Choices lock until you pass the obstacle.
+            </p>
+          </div>
+          <div class="row">
+            <span class="pill">DIFF <b id="diffLabel">1</b></span>
+            <span class="pill">SCORE <b id="score">0</b></span>
+            <span class="pill">BEST <b id="best">0</b></span>
+            <button class="btn ghost" id="btnPlayBack">BACK</button>
+          </div>
+        </div>
+
+        <div class="playStage">
+          <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+          <div class="choiceHud hidden" id="choiceBar">
+            <div class="choiceTitle" id="choiceTitle">Pick the correct function</div>
+            <div class="choiceBtns">
+              <button class="choiceBtn" id="choice0" type="button">[Q] ...</button>
+              <button class="choiceBtn" id="choice1" type="button">[W] ...</button>
+              <button class="choiceBtn" id="choice2" type="button">[E] ...</button>
+            </div>
+            <div class="choiceHint" id="choiceHint">Press Q / W / E (left → right)</div>
+          </div>
+        </div>
+
+        <div class="row center">
+          <button class="btn" id="btnRestart">RESTART (R)</button>
+          <button class="btn ghost" id="btnPause">PAUSE (P)</button>
+        </div>
+      </div>
+
+      <div class="overlay hidden" id="overlay">
+        <div class="modal">
+          <div class="modalTitle" id="ovTitle">READY?</div>
+          <div class="modalDesc" id="ovDesc">Use Q/W/E to choose.</div>
+          <div class="row end">
+            <button class="btn primary" id="btnOvRestart" type="button">RESTART</button>
+            <button class="btn ghost" id="btnOvClose" type="button">CLOSE</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
